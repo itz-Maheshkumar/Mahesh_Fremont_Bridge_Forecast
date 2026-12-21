@@ -87,7 +87,7 @@ for i, y in enumerate(monthly.columns):
 ax.set_xticks(range(1, 13))
 ax.set_xlabel("month")
 ax.set_ylabel("mean riders / day")
-ax.set_title("Annual seasonality: summer is ~2x winter")
+ax.set_title("Annual seasonality: summer is about 2.4x winter")
 ax.legend(fontsize=8)
 fig.tight_layout()
 fig.savefig(FIG / "03_monthly_by_year.png")
@@ -103,7 +103,7 @@ stats["mean_daily_by_weekday_by_year"] = {int(y): {d: round(float(v)) for d, v i
                                           for y in dow_by_year.columns}
 fig, ax = plt.subplots(figsize=(7, 3.4))
 dow_by_year.plot(kind="bar", ax=ax, color=[plt.cm.Blues(0.4 + 0.2 * i) for i in range(4)], width=0.8)
-ax.set_title("Weekly pattern: Tue-Thu peak, Friday now close to weekend levels")
+ax.set_title("Weekly pattern: Tue-Thu peak, lower on Fridays and weekends")
 ax.set_ylabel("mean riders / day")
 ax.tick_params(axis="x", rotation=0)
 ax.legend(fontsize=8)
@@ -181,7 +181,7 @@ fig.tight_layout()
 fig.savefig(FIG / "07_acf.png")
 plt.close(fig)
 
-# -------------------------------------------------- volatility (weather proxy)
+# -------------------------------------------------- day-to-day volatility
 resid = daily / daily.groupby([daily.index.year, daily.index.month, daily.index.dayofweek]).transform("median")
 stats["day_vs_month_weekday_median_pct_abs_dev"] = round(float((resid - 1).abs().median() * 100), 1)
 stats["share_days_more_than_30pct_below_typical"] = round(float((resid < 0.7).mean() * 100), 1)

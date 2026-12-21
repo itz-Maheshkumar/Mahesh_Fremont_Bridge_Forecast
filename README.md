@@ -26,15 +26,15 @@ Daily crossings from a LightGBM model that uses only the `Total` column. The bas
 
 | Date | Day | Forecast | 80% interval | Baseline |
 |---|---|---:|---|---:|
-| 2026-12-01 | Tue | 3,034 | 2,270 - 3,886 | 2,417 |
-| 2026-12-02 | Wed | 3,145 | 1,929 - 4,317 | 1,577 |
-| 2026-12-03 | Thu | 2,655 | 1,961 - 3,422 | 765 |
-| 2026-12-04 | Fri | 2,139 | 1,432 - 3,021 | 1,047 |
-| 2026-12-05 | Sat | 1,648 | 1,389 - 2,392 | 1,987 |
-| 2026-12-06 | Sun | 1,354 | 1,089 - 1,983 | 1,202 |
-| 2026-12-07 | Mon | 2,502 | 1,982 - 3,363 | 1,777 |
+| 2026-12-01 | Tue | 3,129 | 2,332 - 3,949 | 2,417 |
+| 2026-12-02 | Wed | 3,032 | 1,850 - 4,126 | 1,577 |
+| 2026-12-03 | Thu | 2,519 | 1,919 - 3,196 | 765 |
+| 2026-12-04 | Fri | 2,128 | 1,427 - 3,095 | 1,047 |
+| 2026-12-05 | Sat | 1,613 | 1,344 - 2,431 | 1,987 |
+| 2026-12-06 | Sun | 1,242 | 1,052 - 1,738 | 1,202 |
+| 2026-12-07 | Mon | 2,464 | 1,971 - 3,272 | 1,777 |
 
-Over 52 weekly test forecasts the model is off by 594 riders a day on average (MAPE 21.4%), against 782 (30.2%)
+Over 52 weekly test forecasts the model is off by 595 riders a day on average (MAPE 21.2%), against 782 (30.2%)
 for the baseline, a 24% reduction.
 
 ![Forecast for 1-7 December 2026](reports/figures/08_forecast.png)
@@ -45,7 +45,7 @@ error is 31 riders an hour, against 39 for the same hour last week.
 ## Project structure
 
 ```
-data/fremont_bridge_hourly.csv   raw hourly export (Oct 2012 - Nov 2026)
+data/fremont_bridge_hourly.csv   raw hourly export (Oct 2012 - Nov 2026), source and checksum in data/README.md
 src/data_prep.py                 load, check, clean and fill the counts
 src/eda.py                       analysis, figures 01-07 and outputs/eda_stats.json
 src/baseline.py                  same-weekday-last-week baseline and the rolling backtest

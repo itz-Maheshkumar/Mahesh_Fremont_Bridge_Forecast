@@ -15,6 +15,8 @@ instead of guessing if a row ever differs. Opening the file in Excel with a DD/M
 hidden by the display format. We therefore never round-trip the file through a spreadsheet.
 Four counts are written with a thousands separator (e.g. `"1,071"`, all in 2019, before the analysis window) and are read as numbers. There are no
 duplicate timestamps, including on the autumn clock-change days, where the portal publishes a single row per local hour.
+The repeated 1 am hour therefore cannot be split into two readings, and the file does not say how the portal handled it. The
+four counts concerned are small (14, 17, 43 and 120 riders).
 
 **Missing values.**
 
@@ -28,6 +30,8 @@ Only 148 of 34,320 hours (0.4%) were changed. Overnight zeros (2-4 am) were left
 Outside the outage the lowest weekday 5 pm count is 6, on Christmas Day 2023, a genuine quiet day (105 riders in total).
 One anomaly is left as published: 2 July and 9 July 2025 have identical counts in all 24 hours, so one of them is probably a copy.
 Figure `reports/figures/01_outage_fill.png` shows the outage and the fill.
+Seven days contain filled hours (18 Apr 2023 and 13-18 Nov 2026). They are marked in the `filled_hours` column of
+`outputs/daily_total_clean.csv`, and the averages below include them. Without them the 2026 mean would be 3,601 instead of 3,585.
 
 The false-zero outage is the most important data-quality finding: it sits two weeks before the forecast
 window, so any method that trusts the raw zeros (including the baseline) would be biased low.
@@ -41,23 +45,23 @@ A model must therefore follow the *recent level*, not the four-year average. (`0
 
 **2. Strong annual seasonality.** Summer months (Jun-Aug) average 2.4 times the winter months (Dec-Feb):
 4,062 per day in July against 1,408 in December. December is the quietest month of the year, so the forecast
-week sits on the steepest part of the autumn decline. (`03_monthly_by_year.png`)
+week falls in the low season. The largest month-to-month drop comes just before it, from October to November. (`03_monthly_by_year.png`)
 
-**3. It is a commuter bridge.** Weekday traffic has two peaks, 8 am and 5 pm. Weekends have a single
+**3. Weekday traffic follows commuting hours.** Weekday traffic has two peaks, 8 am and 5 pm. Weekends have a single
 midday hump. We do not read a commute direction from the sidewalk columns, because their split breaks in
 July 2025 (insight 8). (`05_hourly_profile.png`)
 
 **4. The weekly cycle is the strongest short-term signal.**
 Tuesday to Thursday are the busiest days (about 4,200 per day in 2026). Monday is about 10% lower and
-Friday about 20% lower, which fits a hybrid-work pattern. Saturday and Sunday are 33-40% lower. Autocorrelation of daily totals is 0.77 at lag 1 and 0.76 at
+Friday about 20% lower, so it sits between the midweek and weekend levels. Saturday and Sunday are 33-40% lower. Autocorrelation of daily totals is 0.77 at lag 1 and 0.76 at
 lag 7, with spikes every 7 days. This is why a "same weekday last week" baseline is a sensible starting
 point. (`04_weekday_by_year.png`, `07_acf.png`)
 
-**5. Holidays: the big ones always cut traffic, the small ones vary.** Compared with the same weekday in the
+**5. Thanksgiving and Christmas always cut traffic, other holidays vary.** Compared with the same weekday in the
 surrounding weeks, Thanksgiving is down 67-80% every year and Christmas Day down 78-94%. Washington's Birthday
 (-30% to -57%), Memorial Day (-11% to -72%) and Labor Day (-36% to -45%) are down every year. MLK Day
 (+10%, -52%, -54%, -4%) and Veterans Day (-17%, -32%, 0%, +5%) vary from year to year, and Columbus Day is
-mixed (-13% to +24%). Thanksgiving 2026
+mixed (-13% to +24%). Independence Day ranges from -73% (2025) to +17% (2026). Thanksgiving 2026
 (26 Nov, 765 riders) falls exactly one week before 3 December, so the seasonal naive baseline will copy a
 holiday into a normal working day.
 
@@ -77,7 +81,8 @@ from Q2 2026.
 The daily share went from 66% on 30 June to 31% on 1 July. On weekdays the West share at 5 pm fell from 74% before
 that date to 24% after it. A step this sharp could be a sensor, labelling or
 reporting change, or a re-routing of riders; the data cannot tell which. `Total` shows no matching
-jump, so modelling `Total`, as the brief asks, avoids this break.
+jump, and neither
+column has missing hours at that time, so modelling `Total`, as the brief asks, avoids this break.
 
 ## 3. What this means for the forecast
 
