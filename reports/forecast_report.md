@@ -91,7 +91,7 @@ backtest, per horizon. When each backtest week is checked against limits set on 
   more than July days (37% vs 12% spread), and the interval reflects that spread.
 * **Filled days.** The 28-day level used on 30 Nov includes the equivalent of 5.5 filled days.
 * **December sample.** The window has three past early-December weeks (21 days), so the 52-week test decides the model choice.
-* **Sensitivity.** Leaving the 7 days with filled hours out of training (pull request #10) moved the week's total by 2% and
+* **Sensitivity.** Leaving the 7 days with filled hours out of training moved the week's total by 2% and
   single days by up to 8%.
 
 ## 5. Optional: hourly forecast
