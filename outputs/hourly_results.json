@@ -1,0 +1,33 @@
+{
+  "daily_model": "lgbm",
+  "backtest": {
+    "52_weeks": {
+      "forecast": {
+        "MAE": 31.2,
+        "RMSE": 52.2,
+        "WAPE_%": 21.8,
+        "hours": 8591
+      },
+      "seasonal_naive": {
+        "MAE": 39.4,
+        "RMSE": 68.5,
+        "WAPE_%": 27.6,
+        "hours": 8591
+      }
+    },
+    "early_december": {
+      "forecast": {
+        "MAE": 20.3,
+        "RMSE": 31.3,
+        "WAPE_%": 28.5,
+        "hours": 504
+      },
+      "seasonal_naive": {
+        "MAE": 30.0,
+        "RMSE": 52.0,
+        "WAPE_%": 42.0,
+        "hours": 504
+      }
+    }
+  }
+}
