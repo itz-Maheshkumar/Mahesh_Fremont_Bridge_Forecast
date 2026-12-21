@@ -1,0 +1,27 @@
+name: reproduce
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements.txt
+      - run: python src/data_prep.py
+      - name: Cleaned data must match the committed files
+        run: git diff --exit-code outputs/daily_total_clean.csv outputs/hourly_total_clean.csv
+      - run: python src/baseline.py
+      - run: python src/forecast.py

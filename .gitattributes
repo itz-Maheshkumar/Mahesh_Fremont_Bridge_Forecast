@@ -1,0 +1,2 @@
+# same bytes on every machine, so the checksum in data/README.md holds
+data/*.csv text eol=lf
