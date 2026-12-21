@@ -10,19 +10,19 @@ features (weekday, day of year, US public holidays) are derived from the date it
 
 | Date | Day | **Forecast** | 80% interval | Seasonal naive baseline |
 |---|---|---:|---|---:|
-| 2026-12-01 | Tue | **3,034** | 2,270 - 3,886 | 2,417 |
-| 2026-12-02 | Wed | **3,145** | 1,929 - 4,317 | 1,577 |
-| 2026-12-03 | Thu | **2,655** | 1,961 - 3,422 | 765 |
-| 2026-12-04 | Fri | **2,139** | 1,432 - 3,021 | 1,047 |
-| 2026-12-05 | Sat | **1,648** | 1,389 - 2,392 | 1,987 |
-| 2026-12-06 | Sun | **1,354** | 1,089 - 1,983 | 1,202 |
-| 2026-12-07 | Mon | **2,502** | 1,982 - 3,363 | 1,777 |
-| **Week** | | **16,477** | | 10,772 |
+| 2026-12-01 | Tue | **3,129** | 2,332 - 3,949 | 2,417 |
+| 2026-12-02 | Wed | **3,032** | 1,850 - 4,126 | 1,577 |
+| 2026-12-03 | Thu | **2,519** | 1,919 - 3,196 | 765 |
+| 2026-12-04 | Fri | **2,128** | 1,427 - 3,095 | 1,047 |
+| 2026-12-05 | Sat | **1,613** | 1,344 - 2,431 | 1,987 |
+| 2026-12-06 | Sun | **1,242** | 1,052 - 1,738 | 1,202 |
+| 2026-12-07 | Mon | **2,464** | 1,971 - 3,272 | 1,777 |
+| **Week** | | **16,127** | | 10,772 |
 
 File: `outputs/forecast_2026-12-01_to_07.csv` (includes every model's forecast). Chart: `reports/figures/08_forecast.png`.
 
 The forecast keeps the usual shape (Tue/Wed peak, Sunday low). The baseline is far lower on 2-4 December
-because it copies the Thanksgiving week (25-27 Nov), which the model recognises as holidays.
+because it copies the Thanksgiving week (25-27 Nov). The model leaves 26 and 27 November out of its same-weekday values.
 
 ## 2. Models compared
 
@@ -35,9 +35,9 @@ because it copies the Thanksgiving week (25-27 Nov), which the model recognises 
    * features: horizon *h*; weekday; day-of-year sine/cosine (2 harmonics); holiday, Thanksgiving-Friday and Christmas-period flags;
      7-day vs 28-day level; same-weekday values 7 and 14 days back and the 4-week same-weekday median (each relative to the level, with
      holidays and the Friday after Thanksgiving blanked out, so they are never used as "normal" lags); the same date last year relative to its own level.
-   * L1 loss (robust to storm and holiday outliers), 600 trees, learning rate 0.03, 15 leaves.
+   * L1 loss (less sensitive to unusually low or high days), 600 trees, learning rate 0.03, 15 leaves.
 
-Every feature only uses data up to the forecast origin.
+Every feature only uses data up to the forecast origin. Days with filled hours are never used as training targets.
 
 ## 3. Evaluation
 
@@ -51,7 +51,7 @@ data up to that day, so a filled gap never contains later information. The 6 day
 
 | Model | MAE | RMSE | MAPE | MAE vs baseline | Weeks beating baseline |
 |---|---:|---:|---:|---:|---:|
-| **LightGBM** | **594** | **794** | **21.4%** | **-24%** | 73% |
+| **LightGBM** | **595** | **796** | **21.2%** | **-24%** | 77% |
 | ETS | 621 | 843 | 23.8% | -21% | 73% |
 | Seasonal naive, 4-wk median | 671 | 892 | 26.3% | -14% | 63% |
 | Seasonal naive (baseline) | 782 | 1,057 | 30.2% | - | - |
@@ -59,20 +59,20 @@ data up to that day, so a filled gap never contains later information. The 6 day
 | 1-7 Dec 2023-2025 (21 days) | MAE | MAPE |
 |---|---:|---:|
 | Seasonal naive, 4-wk median | 399 | 31.3% |
-| **LightGBM** | 444 | 32.1% |
+| **LightGBM** | 474 | 33.9% |
 | ETS | 565 | 34.4% |
 | Seasonal naive (baseline) | 657 | 43.8% |
 
-Over the last quarter (origins from September 2026, including Thanksgiving week) LightGBM's MAE was 456
-(18.5%) against 707 (30.6%) for the baseline. Detailed results: `outputs/model_comparison.json`,
+Over the last quarter (origins from September 2026, including Thanksgiving week) LightGBM's MAE was 464
+(18.4%) against 707 (30.6%) for the baseline. Detailed results: `outputs/model_comparison.json`,
 `outputs/backtest_*.csv`, figures `09_mae_by_horizon.png` and `10_weekly_mae.png`.
 
 **Why LightGBM.** It has the lowest error over the full year on all three metrics and the lowest error in the
 most recent quarter, which is closest to the forecast conditions. It is the only model that both follows the
 2026 growth (via the level-ratio target) and handles holidays. On the three early-December weeks the
 4-week median was better, but that is only 21 days, some of them unusually quiet (for example 3 Dec 2023: 601 riders), and
-LightGBM still beat the baseline by 32%. A simple average of LightGBM and ETS was slightly better over the year
-(MAE 573) but worse in early December (499), so we kept the single model.
+LightGBM still beat the baseline by 28%. A simple average of LightGBM and ETS was slightly better over the year
+(MAE 574) but worse in early December (513), so we kept the single model.
 
 **Uncertainty.** The 80% interval uses the empirical 10th and 90th percentiles of actual/forecast in the
 backtest, per horizon. It covers 80% of the backtest days, but those are the same days it was
@@ -83,9 +83,11 @@ set on, so coverage on new days may be lower. The band is wide because single da
 * **No weather.** December days vary far more than July days (37% vs 12% spread). Weather is a likely cause, but we have
   not tested it. Adding a weather forecast is the first improvement to try.
 * **Imputed outage.** The 28-day level used on 30 Nov includes 5.5 filled days; a fill error there moves the forecast
-  level. The final model is also trained on those filled days.
+  level.
 * **Small December sample.** Only three past December weeks are available in the window, so the early-December
   comparison is noisy.
+* **Sensitivity to training data.** Leaving the 7 days with filled hours out of the training targets lowered the week's total by
+  2% and single days by up to 8%, so small differences between days should not be over-read.
 
 ## 5. Optional: hourly forecast
 
@@ -97,12 +99,12 @@ MAPE is not usable here because some night hours have no riders.
 
 | Test | Model | MAE (riders/hour) | RMSE | WAPE |
 |---|---|---:|---:|---:|
-| 52 weeks | **Hourly forecast** | **31.2** | **52.2** | **21.8%** |
+| 52 weeks | **Hourly forecast** | **31.2** | **52.3** | **21.8%** |
 | 52 weeks | Same hour last week | 39.4 | 68.5 | 27.6% |
-| 1-7 Dec 2023-2025 | **Hourly forecast** | **20.3** | **31.3** | **28.5%** |
+| 1-7 Dec 2023-2025 | **Hourly forecast** | **21.3** | **33.0** | **29.9%** |
 | 1-7 Dec 2023-2025 | Same hour last week | 30.0 | 52.0 | 42.0% |
 
-The error is 21% lower than the baseline over the year. The busiest hour is 5 pm on each weekday (420 riders on
+The error is 21% lower than the baseline over the year. The busiest hour is 5 pm on each weekday (433 riders on
 Tuesday 1 December) and 1-2 pm at the weekend. The hourly forecast inherits any error in the daily total.
 Files: `outputs/forecast_hourly_2026-12-01_to_07.csv` (with an 80% interval), `outputs/hourly_results.json`,
 figure `11_hourly_forecast.png`. Code: `src/hourly_forecast.py`.

@@ -85,9 +85,13 @@ def ets(y: pd.Series, o: pd.Timestamp) -> np.ndarray:
 
 
 class LGBDirect:
-    """One LightGBM model for all 7 horizons, refitted at every origin."""
+    """One LightGBM model for all 7 horizons, refitted at every origin.
 
-    def __init__(self):
+    `filled_days` are days with estimated hours. They are never used as training targets.
+    """
+
+    def __init__(self, filled_days: pd.DatetimeIndex):
+        self.filled_days = filled_days
         self.y = self.table = self.model = None
 
     def _training_table(self, y: pd.Series) -> pd.DataFrame:
@@ -98,7 +102,8 @@ class LGBDirect:
         """
         if self.y is None or len(y) > len(self.y) or not y.equals(self.y.iloc[:len(y)]):
             self.table, self.y = make_rows(y, y.index[35:-1]), y
-        return self.table[self.table.target_date <= y.index[-1]]
+        known = self.table.target_date <= y.index[-1]
+        return self.table[known & ~self.table.target_date.isin(self.filled_days)]
 
     def __call__(self, y: pd.Series, o: pd.Timestamp) -> np.ndarray:
         y = y.loc[:o]

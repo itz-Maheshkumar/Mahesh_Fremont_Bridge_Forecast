@@ -10,7 +10,7 @@ Two rules keep the backtest honest around the November 2026 sensor outage:
 import numpy as np
 import pandas as pd
 
-from data_prep import analysis_window, clean_hourly, daily_series, load_raw
+from data_prep import analysis_window, clean_hourly, daily_series, filled_hours_per_day, load_raw
 
 H = 7
 WEEKLY_ORIGINS = pd.date_range(end="2026-11-23", periods=52, freq="7D")
@@ -36,8 +36,7 @@ def series_as_of(raw: pd.DataFrame, o: pd.Timestamp) -> pd.Series:
 def observed_daily(raw: pd.DataFrame) -> pd.Series:
     """Daily totals with NaN on days that contain any filled hour."""
     hourly = clean_hourly(raw)
-    filled = hourly["status"].isin(["missing_filled", "false_zero_filled"])
-    return daily_series(hourly).mask(filled.groupby(filled.index.normalize()).any())
+    return daily_series(hourly).mask(filled_hours_per_day(hourly) > 0)
 
 
 def metrics(actual, pred) -> dict:

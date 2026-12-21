@@ -9,7 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from baseline import DEC_ORIGINS, WEEKLY_ORIGINS, backtest, seasonal_naive, snaive_4wk, summarise
+from baseline import DEC_ORIGINS, WEEKLY_ORIGINS, backtest, observed_daily, seasonal_naive, snaive_4wk, summarise
 from data_prep import ROOT, analysis_window, load_raw
 from model import LGBDirect, ets
 
@@ -20,7 +20,9 @@ COLOURS = {"seasonal_naive": "#e8833a", "snaive_4wk": "#8a8a8a", "ets": "#2e9e6a
 
 def main():
     raw = analysis_window(load_raw())
-    models = {"seasonal_naive": seasonal_naive, "snaive_4wk": snaive_4wk, "ets": ets, "lgbm": LGBDirect()}
+    observed = observed_daily(raw)
+    lgbm = LGBDirect(observed.index[observed.isna()])
+    models = {"seasonal_naive": seasonal_naive, "snaive_4wk": snaive_4wk, "ets": ets, "lgbm": lgbm}
     bt = backtest(raw, WEEKLY_ORIGINS, models)
     bt_dec = backtest(raw, DEC_ORIGINS, models)
     bt.to_csv(OUT / "backtest_52wk.csv", index=False)
