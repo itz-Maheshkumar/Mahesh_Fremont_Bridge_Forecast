@@ -1,0 +1,5 @@
+line-length = 125
+
+[lint]
+# pyflakes, pycodestyle errors and import order
+select = ["E", "F", "I"]
