@@ -7,7 +7,8 @@ Analysis and forecasting of Seattle's Fremont Bridge bicycle and scooter counter
 | Task | Status | Result |
 |---|---|---|
 | Task 1: EDA and insights report | Completed | [Insights report](reports/insights_report.md) |
-| Task 2: daily forecast, 1-7 December 2026 | In progress | |
+| Task 2: daily forecast, 1-7 December 2026 | Completed | [Forecast report](reports/forecast_report.md), [forecast CSV](outputs/forecast_2026-12-01_to_07.csv) |
+| Optional: hourly 7-day forecast | Not started | |
 
 ## Task 1 in brief
 
@@ -19,24 +20,49 @@ weekly and hourly patterns, and holidays. The main points:
 * Summer is about 2.4 times winter, and Tuesday to Thursday are the busiest days.
 * Thanksgiving cuts traffic by 67-80%, which matters for a forecast starting the week after.
 
+## Task 2 in brief
+
+Daily crossings from a LightGBM model that uses only the `Total` column. The baseline is the same weekday last week.
+
+| Date | Day | Forecast | 80% interval | Baseline |
+|---|---|---:|---|---:|
+| 2026-12-01 | Tue | 3,034 | 2,270 - 3,886 | 2,417 |
+| 2026-12-02 | Wed | 3,145 | 1,929 - 4,317 | 1,577 |
+| 2026-12-03 | Thu | 2,655 | 1,961 - 3,422 | 765 |
+| 2026-12-04 | Fri | 2,139 | 1,432 - 3,021 | 1,047 |
+| 2026-12-05 | Sat | 1,648 | 1,389 - 2,392 | 1,987 |
+| 2026-12-06 | Sun | 1,354 | 1,089 - 1,983 | 1,202 |
+| 2026-12-07 | Mon | 2,502 | 1,982 - 3,363 | 1,777 |
+
+Over 52 weekly test forecasts the model is off by 594 riders a day on average (MAPE 21.4%), against 782 (30.2%)
+for the baseline, a 24% reduction.
+
+![Forecast for 1-7 December 2026](reports/figures/08_forecast.png)
+
 ## Project structure
 
 ```
 data/fremont_bridge_hourly.csv   raw hourly export (Oct 2012 - Nov 2026)
 src/data_prep.py                 load, check, clean and fill the counts
 src/eda.py                       analysis, figures 01-07 and outputs/eda_stats.json
-reports/                         reports and figures
-outputs/                         cleaned series and key numbers
+src/baseline.py                  same-weekday-last-week baseline and the rolling backtest
+src/model.py                     features, ETS and LightGBM models
+src/evaluate.py                  52-week model comparison, figures 09-10
+src/forecast.py                  final forecast, figure 08
+reports/                         the two reports and all figures
+outputs/                         cleaned series, backtest results and the forecast
 ```
 
 ## Reproduce
 
-Python 3.12 or 3.13.
+Python 3.12 or 3.13. Run the scripts in this order; the model comparison takes 2 to 3 minutes.
 
 ```
 pip install -r requirements.txt
 python src/data_prep.py
 python src/eda.py
+python src/evaluate.py
+python src/forecast.py
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to make changes.
