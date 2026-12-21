@@ -1,0 +1,130 @@
+{
+  "model": "lgbm",
+  "interval_80_ratio_quantiles_by_h": {
+    "1": {
+      "0.1": 0.748,
+      "0.9": 1.281
+    },
+    "2": {
+      "0.1": 0.613,
+      "0.9": 1.373
+    },
+    "3": {
+      "0.1": 0.739,
+      "0.9": 1.289
+    },
+    "4": {
+      "0.1": 0.67,
+      "0.9": 1.413
+    },
+    "5": {
+      "0.1": 0.843,
+      "0.9": 1.452
+    },
+    "6": {
+      "0.1": 0.804,
+      "0.9": 1.465
+    },
+    "7": {
+      "0.1": 0.792,
+      "0.9": 1.344
+    }
+  },
+  "interval_80_in_sample_coverage": 0.799,
+  "lgbm_feature_importance": {
+    "last_year_rel": 1390,
+    "doy_cos1": 959,
+    "doy_sin1": 909,
+    "lag14_rel": 894,
+    "lag7_rel": 829,
+    "doy_sin2": 779,
+    "log_lvl28": 761,
+    "sdw_med_rel": 528,
+    "dow": 420,
+    "doy_cos2": 387,
+    "lvl7_over_lvl28": 373,
+    "holiday": 72,
+    "xmas_period": 47,
+    "thanksgiving_fri": 34,
+    "h": 18
+  },
+  "forecast": [
+    {
+      "date": "2026-12-01",
+      "weekday": "Tuesday",
+      "seasonal_naive": 2417,
+      "snaive_4wk": 2935,
+      "ets": 1997,
+      "lgbm": 3034,
+      "forecast": 3034,
+      "lower_80": 2270,
+      "upper_80": 3886
+    },
+    {
+      "date": "2026-12-02",
+      "weekday": "Wednesday",
+      "seasonal_naive": 1577,
+      "snaive_4wk": 3512,
+      "ets": 1962,
+      "lgbm": 3145,
+      "forecast": 3145,
+      "lower_80": 1929,
+      "upper_80": 4317
+    },
+    {
+      "date": "2026-12-03",
+      "weekday": "Thursday",
+      "seasonal_naive": 765,
+      "snaive_4wk": 3832,
+      "ets": 1893,
+      "lgbm": 2655,
+      "forecast": 2655,
+      "lower_80": 1961,
+      "upper_80": 3422
+    },
+    {
+      "date": "2026-12-04",
+      "weekday": "Friday",
+      "seasonal_naive": 1047,
+      "snaive_4wk": 2360,
+      "ets": 1555,
+      "lgbm": 2139,
+      "forecast": 2139,
+      "lower_80": 1432,
+      "upper_80": 3021
+    },
+    {
+      "date": "2026-12-05",
+      "weekday": "Saturday",
+      "seasonal_naive": 1987,
+      "snaive_4wk": 2060,
+      "ets": 1326,
+      "lgbm": 1648,
+      "forecast": 1648,
+      "lower_80": 1389,
+      "upper_80": 2392
+    },
+    {
+      "date": "2026-12-06",
+      "weekday": "Sunday",
+      "seasonal_naive": 1202,
+      "snaive_4wk": 1577,
+      "ets": 1132,
+      "lgbm": 1354,
+      "forecast": 1354,
+      "lower_80": 1089,
+      "upper_80": 1983
+    },
+    {
+      "date": "2026-12-07",
+      "weekday": "Monday",
+      "seasonal_naive": 1777,
+      "snaive_4wk": 2716,
+      "ets": 1747,
+      "lgbm": 2502,
+      "forecast": 2502,
+      "lower_80": 1982,
+      "upper_80": 3363
+    }
+  ]
+}
