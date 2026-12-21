@@ -3,8 +3,8 @@
 **Target:** daily sum of the `Total` column. No other column and no external data are used; calendar
 features (weekday, day of year, US public holidays) are derived from the date itself.
 **Training data:** 1 Jan 2023 to 30 Nov 2026, cleaned as described in the insights report
-(the 13-18 Nov 2026 sensor outage is treated as missing and filled). Code: `src/baseline.py`,
-`src/model.py`, `src/evaluate.py`, `src/forecast.py`.
+(the 13-18 Nov 2026 counter outage is treated as missing and filled). Code:
+[`src/baseline.py`](../src/baseline.py), [`src/model.py`](../src/model.py), [`src/evaluate.py`](../src/evaluate.py), [`src/forecast.py`](../src/forecast.py).
 
 ## 1. Forecast
 
@@ -19,7 +19,9 @@ features (weekday, day of year, US public holidays) are derived from the date it
 | 2026-12-07 | Mon | **2,464** | 1,971 - 3,272 | 1,777 |
 | **Week** | | **16,127** | | 10,772 |
 
-File: `outputs/forecast_2026-12-01_to_07.csv` (includes every model's forecast). Chart: `reports/figures/08_forecast.png`.
+![Forecast for 1-7 December 2026 with the 80% interval and the baseline](figures/08_forecast.png)
+
+File: [`outputs/forecast_2026-12-01_to_07.csv`](../outputs/forecast_2026-12-01_to_07.csv) (includes every model's forecast).
 
 The forecast keeps the usual shape (Tue/Wed peak, Sunday low). The baseline is far lower on 2-4 December
 because it copies the Thanksgiving week (25-27 Nov). The model leaves 26 and 27 November out of its same-weekday values.
@@ -64,30 +66,33 @@ data up to that day, so a filled gap never contains later information. The 6 day
 | Seasonal naive (baseline) | 657 | 43.8% |
 
 Over the last quarter (origins from September 2026, including Thanksgiving week) LightGBM's MAE was 464
-(18.4%) against 707 (30.6%) for the baseline. Detailed results: `outputs/model_comparison.json`,
-`outputs/backtest_*.csv`, figures `09_mae_by_horizon.png` and `10_weekly_mae.png`.
+(18.4%) against 707 (30.6%) for the baseline. Detailed results:
+[`model_comparison.json`](../outputs/model_comparison.json), [`backtest_52wk.csv`](../outputs/backtest_52wk.csv),
+[`backtest_early_dec.csv`](../outputs/backtest_early_dec.csv).
+
+![Average error by days ahead for each model](figures/09_mae_by_horizon.png)
+
+![Average error in each test week, LightGBM and baseline](figures/10_weekly_mae.png)
 
 **Why LightGBM.** It has the lowest error over the full year on all three metrics and the lowest error in the
 most recent quarter, which is closest to the forecast conditions. It is the only model that both follows the
 2026 growth (via the level-ratio target) and handles holidays. On the three early-December weeks the
 4-week median was better, but that is only 21 days, some of them unusually quiet (for example 3 Dec 2023: 601 riders), and
 LightGBM still beat the baseline by 28%. A simple average of LightGBM and ETS was slightly better over the year
-(MAE 574) but worse in early December (513), so we kept the single model.
+(MAE 574) but worse in early December (513), so we kept the single model. Both figures come from the backtest CSVs.
 
 **Uncertainty.** The 80% interval uses the empirical 10th and 90th percentiles of actual/forecast in the
-backtest, per horizon. It covers 80% of the backtest days, but those are the same days it was
-set on, so coverage on new days may be lower. The band is wide because single days vary a lot, most of all in winter.
+backtest, per horizon. When each backtest week is checked against limits set on the other
+51 weeks, it covers 77% of days, close to the 80% target. The band is wide because single days vary a lot, most of all in winter.
 
-## 4. Limitations and next steps
+## 4. Scope and limits
 
-* **No weather.** December days vary far more than July days (37% vs 12% spread). Weather is a likely cause, but we have
-  not tested it. Adding a weather forecast is the first improvement to try.
-* **Imputed outage.** The 28-day level used on 30 Nov includes 5.5 filled days; a fill error there moves the forecast
-  level.
-* **Small December sample.** Only three past December weeks are available in the window, so the early-December
-  comparison is noisy.
-* **Sensitivity to training data.** Leaving the 7 days with filled hours out of the training targets lowered the week's total by
-  2% and single days by up to 8%, so small differences between days should not be over-read.
+* **Inputs.** The model uses only `Total` and the calendar, as the brief asks. It has no weather input. December days vary
+  more than July days (37% vs 12% spread), and the interval reflects that spread.
+* **Filled days.** The 28-day level used on 30 Nov includes the equivalent of 5.5 filled days.
+* **December sample.** The window has three past early-December weeks (21 days), so the 52-week test decides the model choice.
+* **Sensitivity.** Leaving the 7 days with filled hours out of training (pull request #10) moved the week's total by 2% and
+  single days by up to 8%.
 
 ## 5. Optional: hourly forecast
 
@@ -106,8 +111,11 @@ MAPE is not usable here because some night hours have no riders.
 
 The error is 21% lower than the baseline over the year. The busiest hour is 5 pm on each weekday (433 riders on
 Tuesday 1 December) and 1-2 pm at the weekend. The hourly forecast inherits any error in the daily total.
-Files: `outputs/forecast_hourly_2026-12-01_to_07.csv` (with an 80% interval), `outputs/hourly_results.json`,
-figure `11_hourly_forecast.png`. Code: `src/hourly_forecast.py`.
+
+![Hourly forecast for 1-7 December 2026](figures/11_hourly_forecast.png)
+
+Files: [`forecast_hourly_2026-12-01_to_07.csv`](../outputs/forecast_hourly_2026-12-01_to_07.csv) (with an 80% interval),
+[`hourly_results.json`](../outputs/hourly_results.json). Code: [`src/hourly_forecast.py`](../src/hourly_forecast.py).
 
 ## 6. Reproduce
 

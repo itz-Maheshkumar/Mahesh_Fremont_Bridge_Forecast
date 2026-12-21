@@ -12,7 +12,16 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from statsmodels.tsa.stattools import acf
 
-from data_prep import RAW, ROOT, analysis_window, check_date_format, clean_hourly, daily_series, load_raw
+from data_prep import (
+    RAW,
+    ROOT,
+    analysis_window,
+    check_date_format,
+    clean_hourly,
+    daily_series,
+    filled_hours_per_day,
+    load_raw,
+)
 
 FIG = ROOT / "reports" / "figures"
 OUT = ROOT / "outputs"
@@ -53,12 +62,25 @@ ax.plot(seg.index, seg, color=GREY, lw=0.8, label="raw (zeros = outage)")
 ax.plot(seg.index, hourly.loc[seg.index, "total"].where(
     hourly.loc[seg.index, "status"] == "false_zero_filled"), color=ORANGE, lw=0.9,
     label="seasonal-median fill")
-ax.set_title("Sensor outage 13-18 Nov 2026: recorded as zeros, treated as missing")
+ax.set_title("Counter outage 13-18 Nov 2026: recorded as zeros, treated as missing")
 ax.set_ylabel("riders / hour")
 ax.legend(loc="upper left", fontsize=8)
 fig.tight_layout()
 fig.savefig(FIG / "01_outage_fill.png")
 plt.close(fig)
+
+# ------------------------------------------------ effect of the cleaning steps
+filled_days = filled_hours_per_day(hourly) > 0
+stats["filled_days"] = [d.strftime("%Y-%m-%d") for d in filled_days.index[filled_days]]
+stats["lowest_day_without_filled_hours"] = int(daily[~filled_days].min())
+stats["mean_daily_2026_without_filled_days"] = round(float(daily[~filled_days].loc["2026"].mean()))
+stats["mean_last_28_days_clean_vs_raw_zeros"] = [
+    round(float(daily.iloc[-28:].mean())), round(float(raw["total"].resample("D").sum().iloc[-28:].mean()))]
+extra = hourly["total"].resample("D").sum() - daily
+stats["interpolated_dst_hour_riders"] = {d.strftime("%Y-%m-%d"): int(v) for d, v in extra[extra > 0].items()}
+fall_back = pd.to_datetime(["2023-11-05", "2024-11-03", "2025-11-02", "2026-11-01"])
+stats["count_at_1am_on_autumn_clock_change"] = {
+    d.strftime("%Y-%m-%d"): int(raw["total"][d + pd.Timedelta(hours=1)]) for d in fall_back}
 
 # --------------------------------------------------------------- level & trend
 roll = daily.rolling(28, center=True).mean()
@@ -77,6 +99,13 @@ stats["mean_daily_by_year"] = {int(k): float(v) for k, v in yearly.items()}
 jan_nov = daily[daily.index.month <= 11]
 stats["mean_daily_jan_nov_by_year"] = {int(k): float(v) for k, v in
                                        jan_nov.groupby(jan_nov.index.year).mean().round(0).items()}
+
+jan_sep = daily[daily.index.month <= 9]
+quarterly = jan_sep.groupby([jan_sep.index.year, jan_sep.index.quarter]).mean()
+stats["mean_daily_q1_to_q3"] = {f"{y}-Q{q}": round(float(v)) for (y, q), v in quarterly.items()}
+oct_nov = daily[daily.index.month.isin([10, 11])]
+stats["mean_daily_oct_nov_by_year"] = {int(k): round(float(v)) for k, v in
+                                       oct_nov.groupby(oct_nov.index.year).mean().items()}
 
 # -------------------------------------------------------------- annual season
 monthly = daily.groupby([daily.index.year, daily.index.month]).mean().unstack(0)
@@ -164,7 +193,7 @@ ax.axvspan(30, 36.9, color=GREY, alpha=0.15)
 ax.text(30.3, ax.get_ylim()[1] * 0.92, "1-7 Dec", fontsize=8)
 ax.set_xlabel("days since 1 Nov")
 ax.set_ylabel("riders / day")
-ax.set_title("November-December in each year: Thanksgiving dip, then a December slide")
+ax.set_title("November and December in each year, with a dip at Thanksgiving")
 ax.legend(fontsize=8)
 fig.tight_layout()
 fig.savefig(FIG / "06_nov_dec_by_year.png")
@@ -197,6 +226,8 @@ for label, part in (("before", raw.loc[:"2025-06-30"]), ("from", raw.loc["2025-0
     share = {f"{hr}h": rush[rush.index.hour == hr][["west", "total"]].sum() for hr in (8, 17)}
     stats[f"weekday_west_share_{label}_2025_07_01"] = {k: round(float(v["west"] / v["total"]), 2)
                                                        for k, v in share.items()}
+for day in ("2025-06-30", "2025-07-01"):
+    stats[f"west_share_{day}"] = round(float(raw.loc[day, "west"].sum() / raw.loc[day, "total"].sum()), 2)
 stats["west_share_by_quarter"] = {d.strftime("%Y-Q") + str((d.month - 1) // 3 + 1): float(v) for d, v in split.items()}
 
 (OUT / "eda_stats.json").write_text(json.dumps(stats, indent=2, default=str))

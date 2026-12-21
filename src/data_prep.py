@@ -9,10 +9,10 @@ Missing-value policy (see reports/insights_report.md for the evidence):
 2. Genuine gaps (NaN), e.g. 18 Apr 2023 00:00-10:00, are filled with the median
    of the same hour on the same weekday in the 4 weeks before and the 4 weeks
    after (a "seasonal median" fill). This keeps the daily and weekly shape.
-3. Sensor outages recorded as zero. 13-17 Nov 2026 and the morning of
+3. Counter outages recorded as zero. 13-17 Nov 2026 and the morning of
    18 Nov 2026 show 0 in every hour, including weekday rush hours. The lowest
    other weekday 5 pm count in the window is 6 (Christmas Day 2023), and no other
-   day is all zero. These are false zeros, so we set them to NaN and then fill
+   day is all zero. These are treated as missing counts, not as real traffic, so we set them to NaN and then fill
    them like rule 2.
 
 The fills in rules 2 and 3 use weeks on both sides of a gap. That is right for
@@ -117,7 +117,7 @@ def clean_hourly(df: pd.DataFrame | None = None) -> pd.DataFrame:
 
     work = total.mask(false_zero)
     work[dst] = np.nan
-    # seasonal fill for real gaps and false zeros (not DST hours)
+    # seasonal fill for gaps and outage zeros (not DST hours)
     filled = seasonal_median_fill(work.mask(dst, 0.0)).where(~dst)
     filled = filled.interpolate(limit=2)  # the DST hours
     return pd.DataFrame({"total": filled.round(), "raw_total": total, "status": status})

@@ -15,7 +15,7 @@ Analysis and forecasting of Seattle's Fremont Bridge bicycle and scooter counter
 The [insights report](reports/insights_report.md) covers date and missing-value checks, trend, yearly,
 weekly and hourly patterns, and holidays. The main points:
 
-* The counter recorded false zeros from 13 to 18 November 2026. They are treated as missing and filled.
+* The counter shows only zeros from 13 November to midday on 18 November 2026. They are treated as missing and filled.
 * Ridership is growing: January to November 2026 is up 22% on 2025.
 * Summer is about 2.4 times winter, and Tuesday to Thursday are the busiest days.
 * Thanksgiving cuts traffic by 67-80%, which matters for a forecast starting the week after.

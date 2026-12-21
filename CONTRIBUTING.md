@@ -16,7 +16,7 @@ pip install ruff==0.17.8
 3. Run `ruff check src` and rerun the scripts your change affects.
 4. Commit with a prefix: `feat:`, `fix:`, `docs:` or `chore:`.
 5. Push the branch and open a pull request into `main`. Fill in the template.
-6. Merge once the lint check passes, then delete the branch.
+6. Merge once the lint and reproduce checks pass, then delete the branch.
 
 ## Data
 
