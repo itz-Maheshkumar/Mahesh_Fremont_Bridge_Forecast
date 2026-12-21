@@ -23,6 +23,11 @@
     "2026-11-17"
   ],
   "weekday_5pm_min_excluding_outage": 6.0,
+  "weekday_5pm_min_date": "2023-12-25",
+  "days_identical_to_another_day": [
+    "2025-07-02",
+    "2025-07-09"
+  ],
   "mean_daily_by_year": {
     "2023": 2477.0,
     "2024": 2551.0,
@@ -412,6 +417,14 @@
     "2024-12-22": 399,
     "2023-12-09": 431,
     "2024-12-29": 435
+  },
+  "weekday_west_share_before_2025_07_01": {
+    "8h": 0.64,
+    "17h": 0.74
+  },
+  "weekday_west_share_from_2025_07_01": {
+    "8h": 0.62,
+    "17h": 0.24
   },
   "west_share_by_quarter": {
     "2023-Q1": 0.62,

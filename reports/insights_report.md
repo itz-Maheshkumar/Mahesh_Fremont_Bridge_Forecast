@@ -14,17 +14,19 @@ instead of guessing if a row ever differs. Opening the file in Excel with a DD/M
 *look* mixed: days 1-12 are read as day/month and converted, days 13-31 stay as text, and AM/PM can be
 hidden by the display format. We therefore never round-trip the file through a spreadsheet.
 Four counts are written with a thousands separator (e.g. `"1,071"`, all in 2019, before the analysis window) and are read as numbers. There are no
-duplicate timestamps.
+duplicate timestamps, including on the autumn clock-change days, where the portal publishes a single row per local hour.
 
 **Missing values.**
 
 | Issue | Hours | Evidence | Treatment | Why |
 |---|---|---|---|---|
-| Daylight-saving "spring forward" hour (2 am, one Sunday each March) | 4 | Always exactly the 02:00 slot on the DST date | Not counted in daily totals; linearly interpolated in the hourly series | The hour does not exist in local time, so no rider was missed |
+| Daylight-saving "spring forward" hour (2 am, one Sunday each March) | 4 | Always exactly the 02:00 slot on the DST date | Not counted in daily totals; linearly interpolated in the hourly series and marked `dst_nonexistent_hour`, so summing that file gives 2 to 23 riders more on those 4 days | The hour does not exist in local time, so no rider was missed |
 | Real gap, 18 Apr 2023 00:00-10:00 | 11 | NaN in all three columns, counts resume normally at 11:00 | Seasonal-median fill: median of the same hour on the same weekday, 4 weeks either side | Keeps the weekday and hour-of-day shape. A plain interpolation would flatten the 8 am commuter peak |
 | **Sensor outage recorded as zero**, 13 Nov 2026 to 18 Nov 2026 12:00 | 133 | 5 whole days of 0 in every hour, then 0 until midday on the 18th. No other day in four years has a single all-zero day, and these zeros include weekday 8 am and 5 pm, which average 369 and 419 riders | Re-coded as missing, then the same seasonal-median fill | Zeros here are a device fault, not "nobody cycled". Left in, they would drag the 28-day level down by about 20% and break the seasonal naive baseline right before the forecast window |
 
 Only 148 of 34,320 hours (0.4%) were changed. Overnight zeros (2-4 am) were left alone because they are real.
+Outside the outage the lowest weekday 5 pm count is 6, on Christmas Day 2023, a genuine quiet day (105 riders in total).
+One anomaly is left as published: 2 July and 9 July 2025 have identical counts in all 24 hours, so one of them is probably a copy.
 Figure `reports/figures/01_outage_fill.png` shows the outage and the fill.
 
 The false-zero outage is the most important data-quality finding: it sits two weeks before the forecast
@@ -41,9 +43,9 @@ A model must therefore follow the *recent level*, not the four-year average. (`0
 4,062 per day in July against 1,408 in December. December is the quietest month of the year, so the forecast
 week sits on the steepest part of the autumn decline. (`03_monthly_by_year.png`)
 
-**3. It is a commuter bridge.** Weekday traffic has two peaks, 8 am and 5 pm. At 8 am the West sidewalk
-carries about 63% of riders, at 5 pm the split is closer to even, which is consistent with a southbound
-morning commute into the city. Weekends have a single midday hump. (`05_hourly_profile.png`)
+**3. It is a commuter bridge.** Weekday traffic has two peaks, 8 am and 5 pm. Weekends have a single
+midday hump. We do not read a commute direction from the sidewalk columns, because their split breaks in
+July 2025 (insight 8). (`05_hourly_profile.png`)
 
 **4. The weekly cycle is the strongest short-term signal.**
 Tuesday to Thursday are the busiest days (about 4,200 per day in 2026). Monday is about 10% lower and
@@ -59,26 +61,27 @@ mixed (-13% to +24%). Thanksgiving 2026
 (26 Nov, 765 riders) falls exactly one week before 3 December, so the seasonal naive baseline will copy a
 holiday into a normal working day.
 
-**6. Weather makes winter days volatile.** We measured how far each day is from the median for its
+**6. Winter days are volatile.** We measured how far each day is from the median for its
 month and weekday. In July the spread is 12%, in December it is 37%. 11% of all days are more than 30%
-below "typical", and the lowest non-holiday day (13 Jan 2024: 232 riders) fell in the January 2024 Arctic
-cold snap. We do not have weather in this dataset, so this sets a floor on how accurate any
-7-day forecast can be in December.
+below "typical", and the lowest non-holiday day (13 Jan 2024: 232 riders) fell in winter too.
+Weather is a likely cause, but this dataset has no weather columns, so we have not tested that. Whatever the
+cause, December days are harder to forecast than summer days.
 
 **7. The early-December level is not stable from year to year.** The ratio of mean 1-7 December to mean
-17-30 November was 0.74 (2023), 1.27 (2024) and 1.00 (2025). This is weather again, and a reason to
+17-30 November was 0.74 (2023), 1.27 (2024) and 1.00 (2025). The data cannot say why, but it is a reason to
 report an uncertainty band with the point forecast. (`06_nov_dec_by_year.png`)
 
-**8. The sidewalk split changed in mid-2025, but the Total did not.** The West sidewalk's share of riders
+**8. The sidewalk split changed overnight on 1 July 2025, but the Total did not.** The West sidewalk's share of riders
 was 62-65% each quarter until Q2 2025, then fell to 28% in Q3 2025 and recovered gradually (31% in Q4 2025, 39% in Q1 2026) to about 42-45%
 from Q2 2026.
-Total ridership kept growing through the change, which suggests riders were moved between sidewalks
-(for example by works or a re-routing) rather than lost. Modelling `Total`, as the brief asks, avoids
-this break.
+The daily share went from 66% on 30 June to 31% on 1 July. On weekdays the West share at 5 pm fell from 74% before
+that date to 24% after it. A step this sharp could be a sensor, labelling or
+reporting change, or a re-routing of riders; the data cannot tell which. `Total` shows no matching
+jump, so modelling `Total`, as the brief asks, avoids this break.
 
 ## 3. What this means for the forecast
 
 * Clean the November 2026 outage before forecasting, or the baseline and any lag features are wrong.
 * Use the weekly pattern and the recent level as the main signals, with annual seasonality on top.
 * Flag holidays, so that Thanksgiving week is not copied into the forecast week.
-* Expect large errors on bad-weather days and give an interval, not just a point.
+* Expect larger errors in winter and give an interval, not just a point.

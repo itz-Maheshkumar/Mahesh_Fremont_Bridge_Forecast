@@ -41,6 +41,12 @@ stats["all_zero_days"] = [d.strftime("%Y-%m-%d") for d in zero_days[zero_days].i
 wk_rush = raw[(raw.index.dayofweek < 5) & (raw.index.hour == 17)]["total"]
 wk_rush_ok = wk_rush.drop(hourly.index[hourly.status == "false_zero_filled"], errors="ignore")
 stats["weekday_5pm_min_excluding_outage"] = float(wk_rush_ok.min())
+stats["weekday_5pm_min_date"] = wk_rush_ok.idxmin().strftime("%Y-%m-%d")
+# days whose 24 hourly counts exactly repeat another day (a sign of copied data)
+by_day = raw["total"].groupby([raw.index.normalize(), raw.index.hour]).first().unstack().dropna()
+by_day = by_day[by_day.sum(axis=1) > 0]
+stats["days_identical_to_another_day"] = [d.strftime("%Y-%m-%d") for d in
+                                          by_day.index[by_day.duplicated(keep=False)]]
 
 fig, ax = plt.subplots(figsize=(10, 3.2))
 seg = raw.loc["2026-11-06":"2026-11-24", "total"]
@@ -161,6 +167,11 @@ stats["lowest_ratio_days"] = {d.strftime("%Y-%m-%d"): int(v) for d, v in low.ite
 
 # sidewalk split drift
 split = (raw["west"].resample("QS").sum() / raw["total"].resample("QS").sum()).round(3)
+for label, part in (("before", raw.loc[:"2025-06-30"]), ("from", raw.loc["2025-07-01":])):
+    rush = part[part.index.dayofweek < 5]
+    share = {f"{hr}h": rush[rush.index.hour == hr][["west", "total"]].sum() for hr in (8, 17)}
+    stats[f"weekday_west_share_{label}_2025_07_01"] = {k: round(float(v["west"] / v["total"]), 2)
+                                                       for k, v in share.items()}
 stats["west_share_by_quarter"] = {d.strftime("%Y-Q") + str((d.month - 1) // 3 + 1): float(v) for d, v in split.items()}
 
 (OUT / "eda_stats.json").write_text(json.dumps(stats, indent=2, default=str))
