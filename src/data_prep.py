@@ -10,9 +10,14 @@ Missing-value policy (see reports/insights_report.md for the evidence):
    of the same hour on the same weekday in the 4 weeks before and the 4 weeks
    after (a "seasonal median" fill). This keeps the daily and weekly shape.
 3. Sensor outages recorded as zero. 13-17 Nov 2026 and the morning of
-   18 Nov 2026 show 0 in every hour, including weekday rush hours that never
-   fall below ~100 riders elsewhere in the data. These are false zeros, so we
-   set them to NaN and then fill them like rule 2.
+   18 Nov 2026 show 0 in every hour, including weekday rush hours. The lowest
+   other weekday 5 pm count in the window is 6 (Christmas Day 2023), and no other
+   day is all zero. These are false zeros, so we set them to NaN and then fill
+   them like rule 2.
+
+The fills in rules 2 and 3 use weeks on both sides of a gap. That is right for
+describing the past, but a backtest must rebuild the series from data up to each
+forecast origin only, and must not score filled days as if they were observed.
 
 Only the Total column is used downstream, as the brief requires.
 """
@@ -57,8 +62,12 @@ def load_raw(path: Path = RAW) -> pd.DataFrame:
     check_date_format(df["date"])
     # strict format: errors raise instead of silently guessing day/month order
     df["date"] = pd.to_datetime(df["date"], format=DATE_FORMAT)
-    df = df.sort_values("date").drop_duplicates("date").set_index("date")
-    return df
+    # The export has one row per local hour, also on the autumn clock-change days, so nothing
+    # has to be merged. If a future export repeats a timestamp, stop instead of dropping counts.
+    dup = df["date"].duplicated(keep=False)
+    if dup.any():
+        raise ValueError(f"{int(dup.sum())} rows share a timestamp, e.g. {df.loc[dup, 'date'].iloc[0]}")
+    return df.sort_values("date").set_index("date")
 
 
 def analysis_window(df: pd.DataFrame) -> pd.DataFrame:
