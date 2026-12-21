@@ -51,10 +51,11 @@ Friday about 20% lower, which fits a hybrid-work pattern. Saturday and Sunday ar
 lag 7, with spikes every 7 days. This is why a "same weekday last week" baseline is a sensible starting
 point. (`04_weekday_by_year.png`, `07_acf.png`)
 
-**5. Big holidays matter, small ones do not.** Compared with the same weekday in the surrounding weeks,
-Thanksgiving is down 67-80% every year and Christmas Day down 78-94%. Memorial Day and Labor Day usually fall
-30-70%. MLK Day, Columbus Day and Veterans Day are usually close to a normal day (MLK Day 2024, -52%,
-coincided with the January 2024 cold snap). Thanksgiving 2026
+**5. Holidays: the big ones always cut traffic, the small ones vary.** Compared with the same weekday in the
+surrounding weeks, Thanksgiving is down 67-80% every year and Christmas Day down 78-94%. Washington's Birthday
+(-30% to -57%), Memorial Day (-11% to -72%) and Labor Day (-36% to -45%) are down every year. MLK Day
+(+10%, -52%, -54%, -4%) and Veterans Day (-17%, -32%, 0%, +5%) vary from year to year, and Columbus Day is
+mixed (-13% to +24%). Thanksgiving 2026
 (26 Nov, 765 riders) falls exactly one week before 3 December, so the seasonal naive baseline will copy a
 holiday into a normal working day.
 
@@ -69,7 +70,8 @@ cold snap. We do not have weather in this dataset, so this sets a floor on how a
 report an uncertainty band with the point forecast. (`06_nov_dec_by_year.png`)
 
 **8. The sidewalk split changed in mid-2025, but the Total did not.** The West sidewalk's share of riders
-was 62-65% each quarter until Q2 2025, then fell to 28% in Q3 2025 and has been around 40-45% since.
+was 62-65% each quarter until Q2 2025, then fell to 28% in Q3 2025 and recovered gradually (31% in Q4 2025, 39% in Q1 2026) to about 42-45%
+from Q2 2026.
 Total ridership kept growing through the change, which suggests riders were moved between sidewalks
 (for example by works or a re-routing) rather than lost. Modelling `Total`, as the brief asks, avoids
 this break.
