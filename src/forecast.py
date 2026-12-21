@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from baseline import H, seasonal_naive, snaive_4wk
-from data_prep import ROOT, daily_series
+from data_prep import ROOT, clean_hourly, daily_series, filled_hours_per_day
 from model import FEATURES, LGBDirect, ets
 
 FIG = ROOT / "reports" / "figures"
@@ -32,8 +32,10 @@ def interval_ratios(bt: pd.DataFrame, model: str) -> tuple[pd.DataFrame, float]:
 def main():
     best = json.loads((OUT / "model_comparison.json").read_text())["best_model"]
     bt = pd.read_csv(OUT / "backtest_52wk.csv")
-    y = daily_series().loc[:ORIGIN]
-    lgbm = LGBDirect()
+    hourly = clean_hourly()
+    y = daily_series(hourly).loc[:ORIGIN]
+    filled = filled_hours_per_day(hourly)
+    lgbm = LGBDirect(filled.index[filled > 0])
 
     fc = pd.DataFrame({"date": pd.date_range(ORIGIN + pd.Timedelta(days=1), periods=H, freq="D")})
     fc["weekday"] = fc.date.dt.day_name()

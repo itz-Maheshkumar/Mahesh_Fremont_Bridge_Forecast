@@ -4,7 +4,7 @@
     "52_weeks": {
       "forecast": {
         "MAE": 31.2,
-        "RMSE": 52.2,
+        "RMSE": 52.3,
         "WAPE_%": 21.8,
         "hours": 8591
       },
@@ -17,9 +17,9 @@
     },
     "early_december": {
       "forecast": {
-        "MAE": 20.3,
-        "RMSE": 31.3,
-        "WAPE_%": 28.5,
+        "MAE": 21.3,
+        "RMSE": 33.0,
+        "WAPE_%": 29.9,
         "hours": 504
       },
       "seasonal_naive": {

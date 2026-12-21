@@ -133,12 +133,18 @@ def daily_series(hourly: pd.DataFrame | None = None) -> pd.Series:
     return daily
 
 
+def filled_hours_per_day(hourly: pd.DataFrame) -> pd.Series:
+    """How many hours of each day are estimates (0 = every hour was observed)."""
+    filled = hourly["status"].isin(["missing_filled", "false_zero_filled"])
+    return filled.resample("D").sum().astype(int).rename("filled_hours")
+
+
 if __name__ == "__main__":
     hourly = clean_hourly()
     print(hourly["status"].value_counts())
     daily = daily_series(hourly)
     out = ROOT / "outputs"
     out.mkdir(exist_ok=True)
-    daily.to_frame().to_csv(out / "daily_total_clean.csv", index_label="date")
+    daily.to_frame().join(filled_hours_per_day(hourly)).to_csv(out / "daily_total_clean.csv", index_label="date")
     hourly.to_csv(out / "hourly_total_clean.csv", index_label="date")
     print(daily.loc["2026-11-10":"2026-11-20"])
