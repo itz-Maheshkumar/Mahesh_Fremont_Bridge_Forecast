@@ -39,8 +39,9 @@ for the baseline, a 24% reduction.
 
 ![Forecast for 1-7 December 2026](reports/figures/08_forecast.png)
 
-The optional [hourly forecast](outputs/forecast_hourly_2026-12-01_to_07.csv) splits each day over 24 hours. Its average
-error is 31 riders an hour, against 39 for the same hour last week.
+> **Note: the optional task is also done.** The hourly forecast for the same 7 days is in
+> [section 5 of the forecast report](reports/forecast_report.md#5-optional-hourly-forecast), with the values in the
+> [hourly CSV](outputs/forecast_hourly_2026-12-01_to_07.csv). Its average error is 31 riders an hour, against 39 for the same hour last week.
 
 ## Project structure
 
