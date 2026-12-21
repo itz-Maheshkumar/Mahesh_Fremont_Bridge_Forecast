@@ -1,0 +1,99 @@
+# Task 2: Technical report, 7-day forecast (1-7 December 2026)
+
+**Target:** daily sum of the `Total` column. No other column and no external data are used; calendar
+features (weekday, day of year, US public holidays) are derived from the date itself.
+**Training data:** 1 Jan 2023 to 30 Nov 2026, cleaned as described in the insights report
+(the 13-18 Nov 2026 sensor outage is treated as missing and filled). Code: `src/baseline.py`,
+`src/model.py`, `src/evaluate.py`, `src/forecast.py`.
+
+## 1. Forecast
+
+| Date | Day | **Forecast** | 80% interval | Seasonal naive baseline |
+|---|---|---:|---|---:|
+| 2026-12-01 | Tue | **3,034** | 2,270 - 3,886 | 2,417 |
+| 2026-12-02 | Wed | **3,145** | 1,929 - 4,317 | 1,577 |
+| 2026-12-03 | Thu | **2,655** | 1,961 - 3,422 | 765 |
+| 2026-12-04 | Fri | **2,139** | 1,432 - 3,021 | 1,047 |
+| 2026-12-05 | Sat | **1,648** | 1,389 - 2,392 | 1,987 |
+| 2026-12-06 | Sun | **1,354** | 1,089 - 1,983 | 1,202 |
+| 2026-12-07 | Mon | **2,502** | 1,982 - 3,363 | 1,777 |
+| **Week** | | **16,477** | | 10,772 |
+
+File: `outputs/forecast_2026-12-01_to_07.csv` (includes every model's forecast). Chart: `reports/figures/08_forecast.png`.
+
+The forecast keeps the usual shape (Tue/Wed peak, Sunday low). The baseline is far lower on 2-4 December
+because it copies the Thanksgiving week (25-27 Nov), which the model recognises as holidays.
+
+## 2. Models compared
+
+1. **Seasonal naive (baseline, required by the brief):** each day = the same weekday last week.
+2. **Seasonal naive, 4-week median:** median of the same weekday over the last 4 weeks. Cheap and robust to one odd day.
+3. **ETS (Holt-Winters):** additive damped trend and weekly seasonality on log counts, refitted on the last 2 years at each origin.
+4. **LightGBM, direct multi-horizon (chosen):** one gradient-boosted tree model predicts all 7 horizons.
+   For a forecast made on day *o* for day *t = o + h*:
+   * target = log(count on *t*) minus log(mean of the 28 days to *o*). Predicting a *ratio to the recent level* lets trees, which cannot extrapolate, follow the record 2026 level;
+   * features: horizon *h*; weekday; day-of-year sine/cosine (2 harmonics); holiday, Thanksgiving-Friday and Christmas-period flags;
+     7-day vs 28-day level; same-weekday values 7 and 14 days back and the 4-week same-weekday median (each relative to the level, with
+     holidays and the Friday after Thanksgiving blanked out, so they are never used as "normal" lags); the same date last year relative to its own level.
+   * L1 loss (robust to storm and holiday outliers), 600 trees, learning rate 0.03, 15 leaves.
+
+Every feature only uses data up to the forecast origin.
+
+## 3. Evaluation
+
+**Rolling-origin backtest.** We re-trained and forecast 7 days ahead from 52 weekly origins
+(1 Dec 2025 to 23 Nov 2026), a full year of seasons. We also scored the
+same calendar week as the task, 1-7 December, in 2023, 2024 and 2025.
+
+Two rules avoid leakage around the November 2026 outage. At each origin the series is cleaned again using only
+data up to that day, so a filled gap never contains later information. The 6 days with filled hours
+(13-18 November) are not scored, because their true counts are unknown. That leaves 358 scored days.
+
+| Model | MAE | RMSE | MAPE | MAE vs baseline | Weeks beating baseline |
+|---|---:|---:|---:|---:|---:|
+| **LightGBM** | **594** | **794** | **21.4%** | **-24%** | 73% |
+| ETS | 621 | 843 | 23.8% | -21% | 73% |
+| Seasonal naive, 4-wk median | 671 | 892 | 26.3% | -14% | 63% |
+| Seasonal naive (baseline) | 782 | 1,057 | 30.2% | - | - |
+
+| 1-7 Dec 2023-2025 (21 days) | MAE | MAPE |
+|---|---:|---:|
+| Seasonal naive, 4-wk median | 399 | 31.3% |
+| **LightGBM** | 444 | 32.1% |
+| ETS | 565 | 34.4% |
+| Seasonal naive (baseline) | 657 | 43.8% |
+
+Over the last quarter (origins from September 2026, including Thanksgiving week) LightGBM's MAE was 456
+(18.5%) against 707 (30.6%) for the baseline. Detailed results: `outputs/model_comparison.json`,
+`outputs/backtest_*.csv`, figures `09_mae_by_horizon.png` and `10_weekly_mae.png`.
+
+**Why LightGBM.** It has the lowest error over the full year on all three metrics and the lowest error in the
+most recent quarter, which is closest to the forecast conditions. It is the only model that both follows the
+2026 growth (via the level-ratio target) and handles holidays. On the three early-December weeks the
+4-week median was better, but that is only 21 days, some of them unusually quiet (for example 3 Dec 2023: 601 riders), and
+LightGBM still beat the baseline by 32%. A simple average of LightGBM and ETS was slightly better over the year
+(MAE 573) but worse in early December (499), so we kept the single model.
+
+**Uncertainty.** The 80% interval uses the empirical 10th and 90th percentiles of actual/forecast in the
+backtest, per horizon. It covers 80% of the backtest days, but those are the same days it was
+set on, so coverage on new days may be lower. The band is wide because single days vary a lot, most of all in winter.
+
+## 4. Limitations and next steps
+
+* **No weather.** December days vary far more than July days (37% vs 12% spread). Weather is a likely cause, but we have
+  not tested it. Adding a weather forecast is the first improvement to try.
+* **Imputed outage.** The 28-day level used on 30 Nov includes 5.5 filled days; a fill error there moves the forecast
+  level. The final model is also trained on those filled days.
+* **Small December sample.** Only three past December weeks are available in the window, so the early-December
+  comparison is noisy.
+* **Hourly forecast (optional stretch):** not part of this submission yet.
+
+## 5. Reproduce
+
+```
+pip install -r requirements.txt
+python src/data_prep.py   # clean data -> outputs/
+python src/eda.py         # Task 1 figures and stats
+python src/evaluate.py    # backtest of all models (2 to 3 minutes)
+python src/forecast.py    # 1-7 December forecast
+```
