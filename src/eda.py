@@ -9,7 +9,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 from statsmodels.tsa.stattools import acf
 
@@ -57,7 +56,9 @@ ax.plot(seg.index, hourly.loc[seg.index, "total"].where(
 ax.set_title("Sensor outage 13-18 Nov 2026: recorded as zeros, treated as missing")
 ax.set_ylabel("riders / hour")
 ax.legend(loc="upper left", fontsize=8)
-fig.tight_layout(); fig.savefig(FIG / "01_outage_fill.png"); plt.close(fig)
+fig.tight_layout()
+fig.savefig(FIG / "01_outage_fill.png")
+plt.close(fig)
 
 # --------------------------------------------------------------- level & trend
 roll = daily.rolling(28, center=True).mean()
@@ -65,8 +66,11 @@ fig, ax = plt.subplots(figsize=(10, 3.4))
 ax.plot(daily.index, daily, color=BLUE, alpha=0.25, lw=0.6, label="daily total")
 ax.plot(roll.index, roll, color=BLUE, lw=1.8, label="28-day mean")
 ax.set_title("Daily crossings, Jan 2023 - Nov 2026")
-ax.set_ylabel("riders / day"); ax.legend(fontsize=8)
-fig.tight_layout(); fig.savefig(FIG / "02_daily_series.png"); plt.close(fig)
+ax.set_ylabel("riders / day")
+ax.legend(fontsize=8)
+fig.tight_layout()
+fig.savefig(FIG / "02_daily_series.png")
+plt.close(fig)
 
 yearly = daily.groupby(daily.index.year).mean().round(0)
 stats["mean_daily_by_year"] = {int(k): float(v) for k, v in yearly.items()}
@@ -80,9 +84,14 @@ fig, ax = plt.subplots(figsize=(7, 3.4))
 for i, y in enumerate(monthly.columns):
     ax.plot(monthly.index, monthly[y], marker="o", ms=3, label=str(y),
             color=plt.cm.Blues(0.4 + 0.2 * i))
-ax.set_xticks(range(1, 13)); ax.set_xlabel("month"); ax.set_ylabel("mean riders / day")
-ax.set_title("Annual seasonality: summer is ~2x winter"); ax.legend(fontsize=8)
-fig.tight_layout(); fig.savefig(FIG / "03_monthly_by_year.png"); plt.close(fig)
+ax.set_xticks(range(1, 13))
+ax.set_xlabel("month")
+ax.set_ylabel("mean riders / day")
+ax.set_title("Annual seasonality: summer is ~2x winter")
+ax.legend(fontsize=8)
+fig.tight_layout()
+fig.savefig(FIG / "03_monthly_by_year.png")
+plt.close(fig)
 mm = daily.groupby(daily.index.month).mean()
 stats["mean_daily_by_month"] = {int(k): round(float(v)) for k, v in mm.items()}
 stats["summer_winter_ratio"] = round(float(mm.loc[[6, 7, 8]].mean() / mm.loc[[12, 1, 2]].mean()), 2)
@@ -95,8 +104,12 @@ stats["mean_daily_by_weekday_by_year"] = {int(y): {d: round(float(v)) for d, v i
 fig, ax = plt.subplots(figsize=(7, 3.4))
 dow_by_year.plot(kind="bar", ax=ax, color=[plt.cm.Blues(0.4 + 0.2 * i) for i in range(4)], width=0.8)
 ax.set_title("Weekly pattern: Tue-Thu peak, Friday now close to weekend levels")
-ax.set_ylabel("mean riders / day"); ax.tick_params(axis="x", rotation=0); ax.legend(fontsize=8)
-fig.tight_layout(); fig.savefig(FIG / "04_weekday_by_year.png"); plt.close(fig)
+ax.set_ylabel("mean riders / day")
+ax.tick_params(axis="x", rotation=0)
+ax.legend(fontsize=8)
+fig.tight_layout()
+fig.savefig(FIG / "04_weekday_by_year.png")
+plt.close(fig)
 
 # --------------------------------------------------------------- daily profile
 h = hourly["total"]
@@ -105,9 +118,14 @@ prof.columns = ["weekday", "weekend"]
 fig, ax = plt.subplots(figsize=(7, 3.2))
 ax.plot(prof.index, prof["weekday"], color=BLUE, lw=2, label="Mon-Fri")
 ax.plot(prof.index, prof["weekend"], color=ORANGE, lw=2, label="Sat-Sun")
-ax.set_xticks(range(0, 24, 2)); ax.set_xlabel("hour of day"); ax.set_ylabel("mean riders / hour")
+ax.set_xticks(range(0, 24, 2))
+ax.set_xlabel("hour of day")
+ax.set_ylabel("mean riders / hour")
 ax.set_title("Commuter peaks at 8 am and 5 pm on weekdays; a midday hump at weekends")
-ax.legend(fontsize=8); fig.tight_layout(); fig.savefig(FIG / "05_hourly_profile.png"); plt.close(fig)
+ax.legend(fontsize=8)
+fig.tight_layout()
+fig.savefig(FIG / "05_hourly_profile.png")
+plt.close(fig)
 stats["weekday_peak_hours"] = [int(x) for x in prof["weekday"].nlargest(2).index]
 # direction: AM peak west vs east
 am = raw[(raw.index.dayofweek < 5) & (raw.index.hour == 8)][["west", "east"]].mean()
@@ -144,17 +162,24 @@ for y, c in zip((2023, 2024, 2025, 2026), [plt.cm.Blues(0.45), plt.cm.Blues(0.65
             lw=2 if y == 2026 else 1.2)
 ax.axvspan(30, 36.9, color=GREY, alpha=0.15)
 ax.text(30.3, ax.get_ylim()[1] * 0.92, "1-7 Dec", fontsize=8)
-ax.set_xlabel("days since 1 Nov"); ax.set_ylabel("riders / day")
+ax.set_xlabel("days since 1 Nov")
+ax.set_ylabel("riders / day")
 ax.set_title("November-December in each year: Thanksgiving dip, then a December slide")
-ax.legend(fontsize=8); fig.tight_layout(); fig.savefig(FIG / "06_nov_dec_by_year.png"); plt.close(fig)
+ax.legend(fontsize=8)
+fig.tight_layout()
+fig.savefig(FIG / "06_nov_dec_by_year.png")
+plt.close(fig)
 
 # -------------------------------------------------------------- autocorrelation
 a = acf(daily, nlags=28)
 stats["acf_daily_lag1_lag7_lag14"] = [round(float(a[1]), 3), round(float(a[7]), 3), round(float(a[14]), 3)]
 fig, ax = plt.subplots(figsize=(7, 3))
 ax.bar(range(len(a)), a, color=[ORANGE if k % 7 == 0 and k else BLUE for k in range(len(a))])
-ax.set_xlabel("lag (days)"); ax.set_title("Autocorrelation of daily totals: spikes every 7 days")
-fig.tight_layout(); fig.savefig(FIG / "07_acf.png"); plt.close(fig)
+ax.set_xlabel("lag (days)")
+ax.set_title("Autocorrelation of daily totals: spikes every 7 days")
+fig.tight_layout()
+fig.savefig(FIG / "07_acf.png")
+plt.close(fig)
 
 # -------------------------------------------------- volatility (weather proxy)
 resid = daily / daily.groupby([daily.index.year, daily.index.month, daily.index.dayofweek]).transform("median")
