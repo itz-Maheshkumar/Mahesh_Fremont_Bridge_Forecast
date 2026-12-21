@@ -38,7 +38,7 @@ def check_date_format(dates: pd.Series) -> dict:
     the rest stay text) and can hide AM/PM, so we check the raw text, not a spreadsheet view.
     Any row that does not match is reported and the run stops.
     """
-    s = dates.astype(str).str.strip()
+    s = dates.astype(str)
     bad = s[~s.str.match(DATE_PATTERN)]
     report = {"rows": int(len(s)), "rows_matching_format": int(len(s) - len(bad)),
               "rows_with_AM": int(s.str.endswith("AM").sum()),
@@ -50,9 +50,10 @@ def check_date_format(dates: pd.Series) -> dict:
 
 
 def load_raw(path: Path = RAW) -> pd.DataFrame:
-    # thousands="," handles the 4 counts written like "1,012" (all in 2019)
+    # thousands="," handles the 4 counts written like "1,071" (all in 2019)
     df = pd.read_csv(path, thousands=",", dtype={0: str})
     df.columns = ["date", "total", "west", "east"]
+    df["date"] = df["date"].str.strip()
     check_date_format(df["date"])
     # strict format: errors raise instead of silently guessing day/month order
     df["date"] = pd.to_datetime(df["date"], format=DATE_FORMAT)
