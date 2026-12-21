@@ -1,0 +1,434 @@
+{
+  "date_format_check_full_file": {
+    "rows": 124139,
+    "rows_matching_format": 124139,
+    "rows_with_AM": 62064,
+    "rows_with_PM": 62075,
+    "nonconforming_examples": []
+  },
+  "hours_in_window": 34320,
+  "status_counts": {
+    "observed": 34172,
+    "false_zero_filled": 133,
+    "missing_filled": 11,
+    "dst_nonexistent_hour": 4
+  },
+  "nan_hours_raw": 15,
+  "total_equals_west_plus_east": true,
+  "all_zero_days": [
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-15",
+    "2026-11-16",
+    "2026-11-17"
+  ],
+  "weekday_5pm_min_excluding_outage": 6.0,
+  "mean_daily_by_year": {
+    "2023": 2477.0,
+    "2024": 2551.0,
+    "2025": 2821.0,
+    "2026": 3585.0
+  },
+  "mean_daily_jan_nov_by_year": {
+    "2023": 2589.0,
+    "2024": 2657.0,
+    "2025": 2939.0,
+    "2026": 3585.0
+  },
+  "mean_daily_by_month": {
+    "1": 1742,
+    "2": 1831,
+    "3": 2229,
+    "4": 2824,
+    "5": 3523,
+    "6": 3891,
+    "7": 4062,
+    "8": 3799,
+    "9": 3429,
+    "10": 2891,
+    "11": 2056,
+    "12": 1408
+  },
+  "summer_winter_ratio": 2.36,
+  "mean_daily_by_weekday_by_year": {
+    "2023": {
+      "Mon": 2208,
+      "Tue": 3070,
+      "Wed": 3156,
+      "Thu": 3000,
+      "Fri": 2394,
+      "Sat": 1902,
+      "Sun": 1622
+    },
+    "2024": {
+      "Mon": 2431,
+      "Tue": 3176,
+      "Wed": 3079,
+      "Thu": 3092,
+      "Fri": 2418,
+      "Sat": 1867,
+      "Sun": 1783
+    },
+    "2025": {
+      "Mon": 2875,
+      "Tue": 3587,
+      "Wed": 3376,
+      "Thu": 3220,
+      "Fri": 2666,
+      "Sat": 2200,
+      "Sun": 1810
+    },
+    "2026": {
+      "Mon": 3751,
+      "Tue": 4281,
+      "Wed": 4219,
+      "Thu": 4145,
+      "Fri": 3396,
+      "Sat": 2813,
+      "Sun": 2515
+    }
+  },
+  "weekday_peak_hours": [
+    17,
+    8
+  ],
+  "weekday_8am_west_east": {
+    "west": 234.0,
+    "east": 135.0
+  },
+  "weekday_5pm_west_east": {
+    "west": 231.0,
+    "east": 188.0
+  },
+  "holidays": [
+    {
+      "date": "2023-01-01",
+      "holiday": "New Year's Day",
+      "total": 902,
+      "pct_vs_same_weekday": 97
+    },
+    {
+      "date": "2023-01-02",
+      "holiday": "New Year's Day (observed)",
+      "total": 1186,
+      "pct_vs_same_weekday": -22
+    },
+    {
+      "date": "2023-01-16",
+      "holiday": "Martin Luther King Jr. Day",
+      "total": 1622,
+      "pct_vs_same_weekday": 10
+    },
+    {
+      "date": "2023-02-20",
+      "holiday": "Washington's Birthday",
+      "total": 653,
+      "pct_vs_same_weekday": -57
+    },
+    {
+      "date": "2023-05-29",
+      "holiday": "Memorial Day",
+      "total": 2414,
+      "pct_vs_same_weekday": -30
+    },
+    {
+      "date": "2023-06-19",
+      "holiday": "Juneteenth National Independence Day",
+      "total": 2095,
+      "pct_vs_same_weekday": -41
+    },
+    {
+      "date": "2023-07-04",
+      "holiday": "Independence Day",
+      "total": 3865,
+      "pct_vs_same_weekday": -19
+    },
+    {
+      "date": "2023-09-04",
+      "holiday": "Labor Day",
+      "total": 1689,
+      "pct_vs_same_weekday": -45
+    },
+    {
+      "date": "2023-10-09",
+      "holiday": "Columbus Day",
+      "total": 2234,
+      "pct_vs_same_weekday": 24
+    },
+    {
+      "date": "2023-11-10",
+      "holiday": "Veterans Day (observed)",
+      "total": 1659,
+      "pct_vs_same_weekday": -26
+    },
+    {
+      "date": "2023-11-11",
+      "holiday": "Veterans Day",
+      "total": 1127,
+      "pct_vs_same_weekday": -17
+    },
+    {
+      "date": "2023-11-23",
+      "holiday": "Thanksgiving Day",
+      "total": 718,
+      "pct_vs_same_weekday": -67
+    },
+    {
+      "date": "2023-12-25",
+      "holiday": "Christmas Day",
+      "total": 105,
+      "pct_vs_same_weekday": -92
+    },
+    {
+      "date": "2024-01-01",
+      "holiday": "New Year's Day",
+      "total": 1032,
+      "pct_vs_same_weekday": 21
+    },
+    {
+      "date": "2024-01-15",
+      "holiday": "Martin Luther King Jr. Day",
+      "total": 593,
+      "pct_vs_same_weekday": -52
+    },
+    {
+      "date": "2024-02-19",
+      "holiday": "Washington's Birthday",
+      "total": 1260,
+      "pct_vs_same_weekday": -30
+    },
+    {
+      "date": "2024-05-27",
+      "holiday": "Memorial Day",
+      "total": 2728,
+      "pct_vs_same_weekday": -11
+    },
+    {
+      "date": "2024-06-19",
+      "holiday": "Juneteenth National Independence Day",
+      "total": 4057,
+      "pct_vs_same_weekday": -1
+    },
+    {
+      "date": "2024-07-04",
+      "holiday": "Independence Day",
+      "total": 4150,
+      "pct_vs_same_weekday": -9
+    },
+    {
+      "date": "2024-09-02",
+      "holiday": "Labor Day",
+      "total": 1996,
+      "pct_vs_same_weekday": -43
+    },
+    {
+      "date": "2024-10-14",
+      "holiday": "Columbus Day",
+      "total": 2484,
+      "pct_vs_same_weekday": -13
+    },
+    {
+      "date": "2024-11-11",
+      "holiday": "Veterans Day",
+      "total": 1349,
+      "pct_vs_same_weekday": -32
+    },
+    {
+      "date": "2024-11-28",
+      "holiday": "Thanksgiving Day",
+      "total": 631,
+      "pct_vs_same_weekday": -72
+    },
+    {
+      "date": "2024-12-25",
+      "holiday": "Christmas Day",
+      "total": 140,
+      "pct_vs_same_weekday": -94
+    },
+    {
+      "date": "2025-01-01",
+      "holiday": "New Year's Day",
+      "total": 883,
+      "pct_vs_same_weekday": -63
+    },
+    {
+      "date": "2025-01-20",
+      "holiday": "Martin Luther King Jr. Day",
+      "total": 1095,
+      "pct_vs_same_weekday": -54
+    },
+    {
+      "date": "2025-02-17",
+      "holiday": "Washington's Birthday",
+      "total": 1042,
+      "pct_vs_same_weekday": -42
+    },
+    {
+      "date": "2025-05-26",
+      "holiday": "Memorial Day",
+      "total": 2407,
+      "pct_vs_same_weekday": -44
+    },
+    {
+      "date": "2025-06-19",
+      "holiday": "Juneteenth National Independence Day",
+      "total": 3951,
+      "pct_vs_same_weekday": -9
+    },
+    {
+      "date": "2025-07-04",
+      "holiday": "Independence Day",
+      "total": 961,
+      "pct_vs_same_weekday": -73
+    },
+    {
+      "date": "2025-09-01",
+      "holiday": "Labor Day",
+      "total": 2419,
+      "pct_vs_same_weekday": -36
+    },
+    {
+      "date": "2025-10-13",
+      "holiday": "Columbus Day",
+      "total": 2724,
+      "pct_vs_same_weekday": -2
+    },
+    {
+      "date": "2025-11-11",
+      "holiday": "Veterans Day",
+      "total": 2919,
+      "pct_vs_same_weekday": 0
+    },
+    {
+      "date": "2025-11-27",
+      "holiday": "Thanksgiving Day",
+      "total": 541,
+      "pct_vs_same_weekday": -69
+    },
+    {
+      "date": "2025-12-25",
+      "holiday": "Christmas Day",
+      "total": 375,
+      "pct_vs_same_weekday": -78
+    },
+    {
+      "date": "2026-01-01",
+      "holiday": "New Year's Day",
+      "total": 965,
+      "pct_vs_same_weekday": -49
+    },
+    {
+      "date": "2026-01-19",
+      "holiday": "Martin Luther King Jr. Day",
+      "total": 2053,
+      "pct_vs_same_weekday": -4
+    },
+    {
+      "date": "2026-02-16",
+      "holiday": "Washington's Birthday",
+      "total": 1435,
+      "pct_vs_same_weekday": -46
+    },
+    {
+      "date": "2026-05-25",
+      "holiday": "Memorial Day",
+      "total": 1338,
+      "pct_vs_same_weekday": -72
+    },
+    {
+      "date": "2026-06-19",
+      "holiday": "Juneteenth National Independence Day",
+      "total": 5991,
+      "pct_vs_same_weekday": 64
+    },
+    {
+      "date": "2026-07-03",
+      "holiday": "Independence Day (observed)",
+      "total": 3484,
+      "pct_vs_same_weekday": -28
+    },
+    {
+      "date": "2026-07-04",
+      "holiday": "Independence Day",
+      "total": 4730,
+      "pct_vs_same_weekday": 17
+    },
+    {
+      "date": "2026-09-07",
+      "holiday": "Labor Day",
+      "total": 2746,
+      "pct_vs_same_weekday": -42
+    },
+    {
+      "date": "2026-10-12",
+      "holiday": "Columbus Day",
+      "total": 4026,
+      "pct_vs_same_weekday": -5
+    },
+    {
+      "date": "2026-11-11",
+      "holiday": "Veterans Day",
+      "total": 3702,
+      "pct_vs_same_weekday": 5
+    },
+    {
+      "date": "2026-11-26",
+      "holiday": "Thanksgiving Day",
+      "total": 765,
+      "pct_vs_same_weekday": -80
+    }
+  ],
+  "mean_daily_1_7_dec": {
+    "2023": 1274,
+    "2024": 1934,
+    "2025": 1934
+  },
+  "mean_daily_17_30_nov": {
+    "2023": 1712,
+    "2024": 1528,
+    "2025": 1927,
+    "2026": 2140
+  },
+  "dec1_7_over_nov17_30": {
+    "2023": 0.744,
+    "2024": 1.266,
+    "2025": 1.004
+  },
+  "acf_daily_lag1_lag7_lag14": [
+    0.767,
+    0.755,
+    0.738
+  ],
+  "day_vs_month_weekday_median_pct_abs_dev": 9.2,
+  "share_days_more_than_30pct_below_typical": 11.2,
+  "dec_cv_pct": 37.2,
+  "jul_cv_pct": 12.4,
+  "lowest_ratio_days": {
+    "2023-12-25": 105,
+    "2024-12-25": 140,
+    "2024-01-13": 232,
+    "2025-12-25": 375,
+    "2023-04-09": 376,
+    "2024-12-22": 399,
+    "2023-12-09": 431,
+    "2024-12-29": 435
+  },
+  "west_share_by_quarter": {
+    "2023-Q1": 0.62,
+    "2023-Q2": 0.618,
+    "2023-Q3": 0.63,
+    "2023-Q4": 0.644,
+    "2024-Q1": 0.646,
+    "2024-Q2": 0.635,
+    "2024-Q3": 0.633,
+    "2024-Q4": 0.639,
+    "2025-Q1": 0.653,
+    "2025-Q2": 0.634,
+    "2025-Q3": 0.278,
+    "2025-Q4": 0.309,
+    "2026-Q1": 0.393,
+    "2026-Q2": 0.445,
+    "2026-Q3": 0.437,
+    "2026-Q4": 0.416
+  }
+}
