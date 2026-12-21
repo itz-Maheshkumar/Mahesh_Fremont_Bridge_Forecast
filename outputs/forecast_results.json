@@ -30,7 +30,7 @@
       "0.9": 1.328
     }
   },
-  "interval_80_in_sample_coverage": 0.799,
+  "interval_80_out_of_sample_coverage": 0.768,
   "lgbm_feature_importance": {
     "last_year_rel": 1428,
     "doy_sin1": 923,

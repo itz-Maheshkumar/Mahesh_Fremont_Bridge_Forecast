@@ -22,11 +22,20 @@ BLUE, ORANGE, GREY = "#2a6fdb", "#e8833a", "#8a8a8a"
 
 
 def interval_ratios(bt: pd.DataFrame, model: str) -> tuple[pd.DataFrame, float]:
-    """10th and 90th percentile of actual / forecast by horizon, and their backtest coverage."""
+    """10th and 90th percentile of actual / forecast by horizon, and their coverage.
+
+    Coverage is out of sample: each backtest week is checked against limits set on the other weeks.
+    """
     sel = bt[bt.model == model].assign(ratio=lambda d: d.actual / d.pred)
-    q = sel.groupby("h").ratio.quantile([0.1, 0.9]).unstack()
-    inside = sel.ratio.between(sel.h.map(q[0.1]), sel.h.map(q[0.9]))
-    return q, float(inside.mean())
+
+    def limits(d):
+        return d.groupby("h").ratio.quantile([0.1, 0.9]).unstack()
+
+    inside = []
+    for origin, week in sel.groupby("origin"):
+        q = limits(sel[sel.origin != origin])
+        inside.append(week.ratio.between(week.h.map(q[0.1]), week.h.map(q[0.9])))
+    return limits(sel), float(pd.concat(inside).mean())
 
 
 def main():
@@ -67,11 +76,11 @@ def main():
     importance = pd.Series(lgbm.model.feature_importances_, index=FEATURES).sort_values(ascending=False)
     results = {"model": best,
                "interval_80_ratio_quantiles_by_h": q.round(3).to_dict(orient="index"),
-               "interval_80_in_sample_coverage": round(coverage, 3),
+               "interval_80_out_of_sample_coverage": round(coverage, 3),
                "lgbm_feature_importance": {k: int(v) for k, v in importance.items()},
                "forecast": fc.to_dict(orient="records")}
     (OUT / "forecast_results.json").write_text(json.dumps(results, indent=2))
-    print(fc.to_string(index=False), f"\n80% interval coverage in the backtest: {coverage:.0%}")
+    print(fc.to_string(index=False), f"\n80% interval coverage on held-out weeks: {coverage:.0%}")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 The brief's baseline forecasts each day as the count on the same weekday last week.
 
-Two rules keep the backtest honest around the November 2026 sensor outage:
+Two rules keep the backtest honest around the November 2026 counter outage:
   * each forecast sees the series rebuilt from data up to its own origin, so a filled
     gap never contains information from after the forecast was made;
   * days with filled hours are not scored, because their true counts are unknown.
