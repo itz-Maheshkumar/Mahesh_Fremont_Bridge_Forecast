@@ -86,9 +86,28 @@ set on, so coverage on new days may be lower. The band is wide because single da
   level. The final model is also trained on those filled days.
 * **Small December sample.** Only three past December weeks are available in the window, so the early-December
   comparison is noisy.
-* **Hourly forecast (optional stretch):** not part of this submission yet.
 
-## 5. Reproduce
+## 5. Optional: hourly forecast
+
+Each daily forecast is split over 24 hours, using the average share of riders per hour on the same weekday in the
+last 8 weeks (holidays, the Friday after Thanksgiving and outage days left out). The hours therefore add up to the daily
+forecast, apart from rounding. The baseline is the same hour last week. Both were tested on the same forecast
+weeks as the daily model, leaving out filled hours. WAPE is the total error divided by total riders;
+MAPE is not usable here because some night hours have no riders.
+
+| Test | Model | MAE (riders/hour) | RMSE | WAPE |
+|---|---|---:|---:|---:|
+| 52 weeks | **Hourly forecast** | **31.2** | **52.2** | **21.8%** |
+| 52 weeks | Same hour last week | 39.4 | 68.5 | 27.6% |
+| 1-7 Dec 2023-2025 | **Hourly forecast** | **20.3** | **31.3** | **28.5%** |
+| 1-7 Dec 2023-2025 | Same hour last week | 30.0 | 52.0 | 42.0% |
+
+The error is 21% lower than the baseline over the year. The busiest hour is 5 pm on each weekday (420 riders on
+Tuesday 1 December) and 1-2 pm at the weekend. The hourly forecast inherits any error in the daily total.
+Files: `outputs/forecast_hourly_2026-12-01_to_07.csv` (with an 80% interval), `outputs/hourly_results.json`,
+figure `11_hourly_forecast.png`. Code: `src/hourly_forecast.py`.
+
+## 6. Reproduce
 
 ```
 pip install -r requirements.txt
@@ -96,4 +115,5 @@ python src/data_prep.py   # clean data -> outputs/
 python src/eda.py         # Task 1 figures and stats
 python src/evaluate.py    # backtest of all models (2 to 3 minutes)
 python src/forecast.py    # 1-7 December forecast
+python src/hourly_forecast.py   # optional hourly forecast (about 30 s)
 ```

@@ -8,7 +8,7 @@ Analysis and forecasting of Seattle's Fremont Bridge bicycle and scooter counter
 |---|---|---|
 | Task 1: EDA and insights report | Completed | [Insights report](reports/insights_report.md) |
 | Task 2: daily forecast, 1-7 December 2026 | Completed | [Forecast report](reports/forecast_report.md), [forecast CSV](outputs/forecast_2026-12-01_to_07.csv) |
-| Optional: hourly 7-day forecast | Not started | |
+| Optional: hourly 7-day forecast | Completed | [Report, section 5](reports/forecast_report.md#5-optional-hourly-forecast), [hourly CSV](outputs/forecast_hourly_2026-12-01_to_07.csv) |
 
 ## Task 1 in brief
 
@@ -39,6 +39,9 @@ for the baseline, a 24% reduction.
 
 ![Forecast for 1-7 December 2026](reports/figures/08_forecast.png)
 
+The optional [hourly forecast](outputs/forecast_hourly_2026-12-01_to_07.csv) splits each day over 24 hours. Its average
+error is 31 riders an hour, against 39 for the same hour last week.
+
 ## Project structure
 
 ```
@@ -49,6 +52,7 @@ src/baseline.py                  same-weekday-last-week baseline and the rolling
 src/model.py                     features, ETS and LightGBM models
 src/evaluate.py                  52-week model comparison, figures 09-10
 src/forecast.py                  final forecast, figure 08
+src/hourly_forecast.py           optional hourly forecast, figure 11
 reports/                         the two reports and all figures
 outputs/                         cleaned series, backtest results and the forecast
 ```
@@ -63,6 +67,7 @@ python src/data_prep.py
 python src/eda.py
 python src/evaluate.py
 python src/forecast.py
+python src/hourly_forecast.py
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to make changes.
